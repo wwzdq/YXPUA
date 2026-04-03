@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>自我隐性PUA测试 | 专业心理觉察工具</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #F1F5F9; font-family: system-ui, 'Segoe UI', 'Roboto', sans-serif; padding: 20px 16px 48px; color: #0F2B3D; }
+        .app-wrapper { max-width: 560px; margin: 0 auto; }
+        .card { background: #FFFFFF; border-radius: 36px; box-shadow: 0 12px 30px rgba(0,0,0,0.05); padding: 28px 24px; transition: 0.2s; }
+        .hero-icon { font-size: 3rem; text-align: center; margin-bottom: 12px; }
+        h1 { font-size: 1.9rem; font-weight: 700; background: linear-gradient(135deg, #1F5E7E, #3984A8); background-clip: text; -webkit-background-clip: text; color: transparent; text-align: center; }
+        .sub { text-align: center; color: #4A6A7F; margin-top: 8px; font-size: 0.9rem; }
+        .feature-grid { background: #F8FAFE; border-radius: 28px; padding: 16px 20px; margin: 24px 0; }
+        .feature-item { display: flex; gap: 12px; margin: 14px 0; align-items: flex-start; }
+        .rule-box { background: #EFF6FA; padding: 16px 20px; border-radius: 24px; font-size: 0.85rem; color: #2C5368; margin: 20px 0; border-left: 4px solid #3984A8; }
+        .btn-start { background: #2B6C8F; width: 100%; border: none; padding: 16px; border-radius: 60px; font-size: 1.1rem; font-weight: 600; color: white; margin-top: 16px; cursor: pointer; transition: 0.2s; }
+        .progress-area { margin-bottom: 28px; }
+        .progress-track { background: #E2E8F0; border-radius: 20px; height: 8px; }
+        .progress-fill { background: #3984A8; width: 0%; height: 100%; border-radius: 20px; transition: width 0.2s; }
+        .q-meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.8rem; font-weight: 500; color: #5E7E97; }
+        .question-text { font-size: 1.45rem; font-weight: 600; line-height: 1.35; margin: 20px 0 32px 0; color: #0C2E42; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-item { background: #F9FCFE; border: 1px solid #DAE6ED; border-radius: 80px; padding: 14px 20px; display: flex; align-items: center; cursor: pointer; transition: 0.2s; }
+        .option-item.selected { background: #E4F0F7; border-color: #3984A8; box-shadow: 0 2px 8px rgba(57,132,168,0.15); }
+        .opt-num { width: 32px; height: 32px; background: white; border-radius: 40px; display: inline-flex; align-items: center; justify-content: center; margin-right: 16px; font-weight: 600; color: #2B6C8F; border: 1px solid #C9DCE8; }
+        .selected .opt-num { background: #3984A8; color: white; border: none; }
+        .opt-label { flex: 1; font-weight: 500; }
+        .nav-row { display: flex; justify-content: space-between; margin-top: 32px; gap: 12px; }
+        .btn-prev { background: #F0F4F9; border: none; padding: 12px 0; border-radius: 60px; font-weight: 600; flex: 1; color: #2B6C8F; }
+        .btn-prev:disabled { opacity: 0.4; }
+        .btn-viewResult { background: #2B6C8F; color: white; border: none; padding: 12px; border-radius: 60px; font-weight: 600; flex: 1; }
+        .result-card { background: white; border-radius: 36px; padding: 24px 20px; margin-bottom: 20px; }
+        .score-big { text-align: center; margin-bottom: 20px; }
+        .score-number { font-size: 3.2rem; font-weight: 800; color: #1F5E7E; }
+        .level-badge { background: #EAF3F9; display: inline-block; padding: 6px 20px; border-radius: 40px; font-size: 0.85rem; font-weight: 600; margin-top: 10px; }
+        .radar-container { margin: 20px 0; background: #FAFDFF; border-radius: 28px; padding: 10px; }
+        .dimension-list { margin: 28px 0 20px; }
+        .dim-item { margin-bottom: 18px; }
+        .dim-header { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        .dim-bar-bg { background: #E5EDF3; border-radius: 12px; height: 8px; }
+        .dim-bar-fill { background: #3984A8; width: 0%; height: 100%; border-radius: 12px; }
+        .dim-detail { font-size: 0.8rem; color: #4F6F8A; margin-top: 6px; line-height: 1.4; }
+        .type-insight { background: #F1F7FB; border-radius: 28px; padding: 18px; margin: 20px 0; }
+        .type-title { font-weight: 800; font-size: 1.2rem; margin-bottom: 8px; color: #1D5A78; border-left: 5px solid #3984A8; padding-left: 12px; }
+        .advice-block { background: #FEF9E6; border-radius: 24px; padding: 16px; margin: 16px 0; }
+        .btn-download, .btn-more { width: 100%; padding: 14px; border-radius: 60px; font-weight: 600; font-size: 1rem; margin-top: 12px; border: none; cursor: pointer; }
+        .btn-download { background: #2B6C8F; color: white; }
+        .btn-more { background: #EDF2F7; color: #2B6C8F; border: 1px solid #C4D7E4; }
+        .reload-link { text-align: center; margin-top: 12px; font-size: 0.8rem; }
+        .reload-link span { color: #3984A8; text-decoration: underline; cursor: pointer; }
+        .hidden { display: none; }
+        button { font-family: inherit; }
+        @media (max-width: 500px) { .card { padding: 22px 18px; } .question-text { font-size: 1.3rem; } }
+    </style>
+</head>
+<body>
+<div class="app-wrapper" id="appWrapper">
+    <div id="homePage">
+        <div class="card">
+            <div class="hero-icon">🧠</div>
+            <h1>隐性自我PUA测试</h1>
+            <div class="sub">科学觉察 · 停止内耗 · 重建内在友善</div>
+            <div class="feature-grid">
+                <div class="feature-item"><span>📚</span><span>基于Frost完美主义、自我批评、认知扭曲等成熟量表</span></div>
+                <div class="feature-item"><span>🎯</span><span>6大维度35题，精准定位“自我攻击”模式</span></div>
+                <div class="feature-item"><span>📊</span><span>雷达图+深度解读+个性化成长建议</span></div>
+            </div>
+            <div class="rule-box">
+                <strong>✍️ 作答提示</strong><br>
+                请根据近1个月内的真实想法和行为选择，无需过度思考。选项1~5分别代表：完全不符合、不太符合、一般、比较符合、完全符合。每题仅选一项，点击选项后自动跳转。
+            </div>
+            <button class="btn-start" id="startTestBtn">✨ 开始自我觉察 ✨</button>
+        </div>
+    </div>
+
+    <div id="testPage" class="hidden">
+        <div class="card">
+            <div class="progress-area">
+                <div class="progress-track"><div class="progress-fill" id="progressFillTest"></div></div>
+                <div class="q-meta"><span id="qCounter">第1题 / 35</span><span id="answeredCount">0/35 已答</span></div>
+            </div>
+            <div class="question-text" id="questionText">加载中...</div>
+            <div class="options-list" id="optionsList"></div>
+            <div class="nav-row">
+                <button class="btn-prev" id="prevQuestionBtn">◀ 上一题</button>
+                <button class="btn-viewResult" id="toResultBtn" style="display:none;">📋 查看结果报告</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultPage" class="hidden"></div>
+</div>
+
+<script>
+    // ======================= 完整题库 (35题) =======================
+    const QUESTIONS = [
+        { text: "一次小失误（比如工作出错、说错话），我就会觉得自己整个人很失败。", dim:1, reverse:false },
+        { text: "如果我做得不够好，就会担心别人发现我“不行”，进而极度焦虑。", dim:1, reverse:false },
+        { text: "出问题时，我第一反应是“都是我的错”，而不是思考如何解决问题。", dim:1, reverse:false },
+        { text: "只要有一件事没做好，我就会否定自己近期所有的努力。", dim:1, reverse:false },
+        { text: "我很害怕犯错，哪怕是很小的错，也会反复纠结、自责很久。", dim:1, reverse:false },
+        { text: "我能接受自己偶尔犯错，知道犯错是正常的，不会因此否定自己。", dim:1, reverse:true },
+        { text: "我经常对自己说“我必须做到最好，否则就是没用”。", dim:2, reverse:false },
+        { text: "我认为“一个人只有优秀，才值得被别人喜欢和重视”。", dim:2, reverse:false },
+        { text: "我必须兼顾所有事情（工作、生活、人际关系），不能有任何一方面掉链子。", dim:2, reverse:false },
+        { text: "如果我没有达到自己设定的目标，就会强烈地自我谴责。", dim:2, reverse:false },
+        { text: "我觉得自己“应该”更坚强、更努力，不能有脆弱的时刻。", dim:2, reverse:false },
+        { text: "我知道自己不需要做到十全十美，尽力就好，也值得被善待。", dim:2, reverse:true },
+        { text: "即使我取得了成功，也觉得是运气好，不是自己真的有能力。", dim:3, reverse:false },
+        { text: "当别人夸奖我时，我会很不安，总想否认（比如“没有没有，我做得不好”）。", dim:3, reverse:false },
+        { text: "我觉得自己配不上想要的工作、生活，甚至配不上别人的善意。", dim:3, reverse:false },
+        { text: "我很少肯定自己的努力，总觉得自己做得还不够好，还能更优秀。", dim:3, reverse:false },
+        { text: "如果我得到了超出预期的机会，会担心自己能力不足，配不上这个机会。", dim:3, reverse:false },
+        { text: "我能坦然接受自己的成就，知道这是自己努力换来的，值得拥有。", dim:3, reverse:true },
+        { text: "我总是忍不住拿自己的缺点和别人的优点比，越比越觉得自己没用。", dim:4, reverse:false },
+        { text: "看到身边的人比我优秀，我会感到焦虑，甚至会自我否定。", dim:4, reverse:false },
+        { text: "我很难真心为别人的成功感到开心，总会下意识地想“我为什么做不到”。", dim:4, reverse:false },
+        { text: "我觉得自己在很多方面都不如别人，没有什么拿得出手的优点。", dim:4, reverse:false },
+        { text: "刷到别人的优秀经历（比如朋友圈、短视频），我会陷入自我怀疑和自我攻击。", dim:4, reverse:false },
+        { text: "我能接纳自己与他人的差异，不盲目对比，也能真心为别人的成功祝福。", dim:4, reverse:true },
+        { text: "当我感到累、委屈或难过时，会告诉自己“不能矫情，别人都能坚持，我也可以”。", dim:5, reverse:false },
+        { text: "我不允许自己崩溃、示弱，觉得“脆弱是一件很丢人的事”。", dim:5, reverse:false },
+        { text: "即使身体和心理都很疲惫，我也会强迫自己继续努力，不敢休息。", dim:5, reverse:false },
+        { text: "我很少关注自己的情绪需求，总是优先考虑“我应该做什么”，而不是“我想做什么”。", dim:5, reverse:false },
+        { text: "我能坦然表达自己的情绪，允许自己脆弱、休息，不因此苛责自己。", dim:5, reverse:true },
+        { text: "如果一件事不能做到完美，我宁愿不开始，也不想做“半成品”。", dim:6, reverse:false },
+        { text: "做事情时，我会反复检查、过度准备，害怕出现任何一点错误。", dim:6, reverse:false },
+        { text: "因为害怕失败，我不敢尝试新事物、挑战新目标。", dim:6, reverse:false },
+        { text: "我对自己做的每一件事都要求极高，哪怕是很小的细节，也不能出错。", dim:6, reverse:false },
+        { text: "如果我做的事情没有达到自己的完美标准，就会全盘否定这件事的价值。", dim:6, reverse:false },
+        { text: "我能接受自己做的事情不完美，认为“完成比完美更重要”。", dim:6, reverse:true }
+    ];
+    const TOTAL = QUESTIONS.length;
+    const DIM_NAMES = ["对错误的灾难性放大", "绝对化“应该”思维", "成就漠视与不配得感", "习惯性自我对比与贬低", "情绪压抑与自我苛责", "完美主义与行动拖延"];
+    const DIM_MAX = [30,30,30,30,25,30];
+    let userAnswers = new Array(TOTAL).fill(null);
+    let currentIndex = 0;
+    let chartRef = null;
+
+    // DOM 元素
+    const homePage = document.getElementById('homePage');
+    const testPage = document.getElementById('testPage');
+    const resultPage = document.getElementById('resultPage');
+    const startBtn = document.getElementById('startTestBtn');
+    const prevBtn = document.getElementById('prevQuestionBtn');
+    const toResultBtn = document.getElementById('toResultBtn');
+    const progressFillDiv = document.getElementById('progressFillTest');
+    const qCounterSpan = document.getElementById('qCounter');
+    const answeredSpan = document.getElementById('answeredCount');
+    const questionTextDiv = document.getElementById('questionText');
+    const optionsDiv = document.getElementById('optionsList');
+
+    function getActualScore(q, raw) { return q.reverse ? 6 - raw : raw; }
+
+    function updateTestProgress() {
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        answeredSpan.innerText = `${answeredCount}/${TOTAL} 已答`;
+        progressFillDiv.style.width = `${(answeredCount / TOTAL) * 100}%`;
+        toResultBtn.style.display = answeredCount === TOTAL ? "block" : "none";
+    }
+
+    function renderCurrentQuestion() {
+        const q = QUESTIONS[currentIndex];
+        questionTextDiv.innerText = q.text;
+        const currentVal = userAnswers[currentIndex];
+        const labels = ["完全不符合", "不太符合", "一般", "比较符合", "完全符合"];
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+            const isSelected = (currentVal === i);
+            html += `<div class="option-item ${isSelected ? 'selected' : ''}" data-val="${i}">
+                        <div class="opt-num">${i}</div>
+                        <div class="opt-label">${labels[i-1]}</div>
+                     </div>`;
+        }
+        optionsDiv.innerHTML = html;
+        document.querySelectorAll('.option-item').forEach(opt => {
+            opt.addEventListener('click', () => {
+                const val = parseInt(opt.dataset.val, 10);
+                if (userAnswers[currentIndex] === val) return;
+                userAnswers[currentIndex] = val;
+                updateTestProgress();
+                renderCurrentQuestion();
+                if (currentIndex < TOTAL - 1) {
+                    currentIndex++;
+                    renderCurrentQuestion();
+                    updateMetaDisplay();
+                } else updateMetaDisplay();
+            });
+        });
+        updateMetaDisplay();
+    }
+
+    function updateMetaDisplay() {
+        qCounterSpan.innerText = `第${currentIndex+1}题 / ${TOTAL}`;
+        prevBtn.disabled = (currentIndex === 0);
+        prevBtn.style.opacity = currentIndex === 0 ? '0.5' : '1';
+    }
+
+    function goPrev() { if (currentIndex > 0) { currentIndex--; renderCurrentQuestion(); } }
+
+    function computeDimScores() {
+        let dimScores = [0,0,0,0,0,0];
+        for (let i=0; i<TOTAL; i++) {
+            const q = QUESTIONS[i];
+            const raw = userAnswers[i];
+            if (raw === null) continue;
+            dimScores[q.dim-1] += getActualScore(q, raw);
+        }
+        return dimScores;
+    }
+
+    function getLevel(total) {
+        if (total <= 59) return { name:"轻度自我苛责（健康范围）", desc:"存在轻微的自我要求，偶尔自我怀疑，但未形成自我攻击模式，内耗较少。" };
+        if (total <= 99) return { name:"中度隐性自我PUA（明显内耗）", desc:"存在明显自我攻击、认知扭曲，经常陷入内耗，需刻意觉察改善。" };
+        if (total <= 139) return { name:"中重度隐性自我PUA（严重内耗）", desc:"自我攻击模式固化，认知扭曲明显，长期内耗，建议加强调节或寻求支持。" };
+        return { name:"高度隐性自我PUA（需专业干预）", desc:"强烈自我攻击，自我价值感缺失，建议立即寻求心理咨询专业支持。" };
+    }
+
+    function getDimDetailedInterpretation(dimIdx, score, maxScore) {
+        const percent = (score/maxScore)*100;
+        let rangeDesc = percent <= 33 ? "健康范围，能理性看待，接纳不完美。" : (percent <= 66 ? "中度倾向，偶尔放大失误或苛责，需提升自我宽容。" : "高度固化，严重内耗，急需干预。");
+        const coreMeanings = [
+            "将小失误灾难化，默认“犯错=自我价值毁灭”。",
+            "用“必须、应该”绑架自己，内在规训严格。",
+            "漠视成就，不配得感强，无法认可自身能力。",
+            "习惯性消极对比，自我贬低，陷入焦虑内耗。",
+            "压抑情绪，不敢脆弱，长期自我苛责，情感忽视。",
+            "完美主义导致拖延僵化，害怕失败，行动受阻。"
+        ];
+        return `${coreMeanings[dimIdx]} ${rangeDesc}`;
+    }
+
+    // ========== 严格类型判定逻辑（稳定、符合文档） ==========
+    function getPersonalityType(dimScores, totalScore) {
+        // 1. 综合内耗型：总分≥140 或 所有维度得分均≥各自满分的60%
+        const allHigh = dimScores.every((score, idx) => {
+            const max = DIM_MAX[idx];
+            return score >= max * 0.6;
+        });
+        if (totalScore >= 140 || allHigh) return "综合内耗型";
+
+        // 2. 计算每个维度的百分比，找出最高分维度（突出模式）
+        let percents = dimScores.map((s, i) => s / DIM_MAX[i]);
+        let maxPercent = Math.max(...percents);
+        let dominantDim = percents.indexOf(maxPercent);
+        
+        // 3. 根据主导维度及辅助特征归类
+        // 高标准鞭策型：维度2（应该思维）或维度6（完美主义）突出，且两者常共存
+        if (dominantDim === 1 || dominantDim === 5 || (percents[1] > 0.6 && percents[5] > 0.6)) {
+            return "高标准鞭策型";
+        }
+        // 自我否定型：维度3（成就漠视）或维度4（对比贬低）突出
+        if (dominantDim === 2 || dominantDim === 3 || (percents[2] > 0.6 && percents[3] > 0.6)) {
+            return "自我否定型";
+        }
+        // 情绪压抑型：维度1（错误放大）或维度5（情绪压抑）突出
+        if (dominantDim === 0 || dominantDim === 4) {
+            return "情绪压抑型";
+        }
+        // 后备：根据总分区间倾向（中等分数多归为高标准鞭策型）
+        if (totalScore <= 99) return "高标准鞭策型";
+        return "综合内耗型";
+    }
+
+    // ========== 深度类型文案库（完整版） ==========
+    function getTypeFullDescription(type) {
+        const types = {
+            "高标准鞭策型": {
+                title: "高标准鞭策型",
+                core: "核心特征是「绝对化应该思维」与「完美主义」并存，将「优秀」作为自我价值的唯一标准，用严苛的标准不断鞭策自己。本质是将外界期待内化为内在规训，误以为“对自己越狠，越能进步”，实则陷入「高标准-失败-自我谴责-更高标准」的内耗循环。",
+                manifestations: [
+                    "经常对自己说「我必须做到最好」「我应该更努力」，用极端标准要求自己",
+                    "追求完美，不做到完美就不开始，因过度准备而拖延",
+                    "未达标准时强烈自我谴责，否定自己的所有努力",
+                    "将「优秀」等同于「自我价值」，认为只有不断努力才能获得认可",
+                    "很少休息，即使疲惫也强迫自己继续努力，不敢放松"
+                ],
+                causes: [
+                    "成长环境：童年被给予过高期待，只有达到标准才能获得赞美，逐渐内化「必须优秀」",
+                    "认知偏差：将自我价值与外在成就完全绑定，陷入「应该思维」",
+                    "恐惧驱动：害怕失败、被否定，用高标准逃避「不被认可」的恐惧"
+                ],
+                steps: [
+                    "破除「应该思维」：将「我必须做到最好」替换为「我尽力就好」，允许自己达不到标准",
+                    "调整完美主义标准：区分「必要标准」与「完美标准」，优先完成必要目标",
+                    "肯定努力：每天记录1件自己「尽力做到的事」，无论结果，肯定努力过程",
+                    "允许休息：设定固定休息时间，告诉自己休息是为了更好地努力"
+                ]
+            },
+            "自我否定型": {
+                title: "自我否定型",
+                core: "核心特征是「成就漠视」与「习惯性自我对比贬低」。无法认可自身能力与成就，将成功归因于运气；面对赞美时感到不安、想要否认；习惯性拿自己的短板与他人的长处对比，坚信「我不配拥有美好」。本质是低自尊，将自我价值评判权完全交给外界，长期陷入「我不如人」的自我否定中。",
+                manifestations: [
+                    "即使取得成功，也认为是运气好，不是自己真的有能力",
+                    "当别人夸奖时，会立刻否认（「没有没有，我做得不好」）",
+                    "内心深处深信自己不配拥有好的机会、好的生活",
+                    "很少肯定自己，总觉得自己做得还不够好",
+                    "习惯性拿自己的缺点与别人的优点比，越比越自卑",
+                    "面对超出预期的机会，会担心自己能力不足，配不上"
+                ],
+                causes: [
+                    "成长环境：早期频繁被否定、贬低（如「你怎么这么笨」「你不如别人」），负面评价内化为自我认知",
+                    "低自尊：自我价值感严重缺失，只能通过外界评价和社会对比来定义自己",
+                    "认知扭曲：陷入「以偏概全」，将某方面不如人等同于整个人不行",
+                    "社会比较偏差：无意识进行上行比较，强化「我不如人」的信念"
+                ],
+                steps: [
+                    "练习自我肯定：每天记录3件自己做得好的事（哪怕很小），强化自我认可",
+                    "接纳赞美：当别人夸奖时，试着说「谢谢，我也觉得自己做得不错」",
+                    "停止消极对比：专注于自己的成长，告诉自己「每个人都有自己的节奏」",
+                    "修正认知偏差：区分「某件事没做好」和「自己不行」，看到自身多元价值"
+                ]
+            },
+            "情绪压抑型": {
+                title: "情绪压抑型",
+                core: "核心特征是「对错误的灾难性放大」与「情绪压抑、自我苛责」。将小失误无限放大，同时刻意压抑真实情绪（疲惫、委屈、脆弱等），不允许自己崩溃、示弱。本质是拒绝接纳不完美的自己，通过自我苛责强迫自己「坚强」，长期压抑导致心理能量被掏空。",
+                manifestations: [
+                    "一次小失误，就会觉得自己整个人很失败，反复纠结自责",
+                    "感到累、委屈时，会告诉自己「不能矫情，别人都能坚持」",
+                    "不允许自己崩溃、示弱，觉得「脆弱是一件丢人的事」",
+                    "出问题时第一反应是自我谴责，而非解决问题",
+                    "长期忽视情绪需求，优先考虑「应该做什么」而非「想做什么」"
+                ],
+                causes: [
+                    "成长环境：被要求「要坚强、不能哭、不能矫情」，表达情绪会被否定",
+                    "认知偏差：将「脆弱」等同于「无能」，将「犯错」等同于「自我失败」",
+                    "自我苛责：无法接纳不完美，用自我攻击强迫自己「不犯错、不脆弱」"
+                ],
+                steps: [
+                    "觉察情绪：当感到疲惫、委屈时，说出「我现在很累，我需要休息」，接纳情绪",
+                    "修正灾难化思维：将「这次没做好，我就彻底完了」替换为「这是一次失误，下次改进」",
+                    "允许自己脆弱：告诉自己「脆弱不是无能，是每个人的正常表现」",
+                    "练习自我关怀：犯错时像安慰好朋友一样对自己说话"
+                ]
+            },
+            "综合内耗型": {
+                title: "综合内耗型",
+                core: "核心特征是6个维度的自我PUA表现均较为明显，同时存在认知扭曲、自我否定、情绪压抑、完美主义等多种模式，内耗程度严重，长期处于自我攻击的循环中，自我价值感严重缺失，可能已影响日常工作、生活和人际关系。",
+                manifestations: [
+                    "对自己有极高标准，追求完美，不做到完美就不开始，容易拖延",
+                    "一次小失误就会极度自责，将小错放大为「自我失败」",
+                    "无法认可自己的成就，面对赞美会不安、否认，不配得感强烈",
+                    "习惯性拿自己与他人对比，长期陷入「我不如人」的自我否定",
+                    "刻意压抑情绪，不允许自己脆弱、休息，长期苛责自己",
+                    "因害怕失败而不敢尝试新事物，行动僵化，甚至出现退缩行为"
+                ],
+                causes: [
+                    "成长环境：长期处于被否定、被苛责的环境，过高期待、频繁批评内化为「我不行」",
+                    "认知与自尊：存在多种认知扭曲（灾难化、应该思维、以偏概全），自尊结构不稳定",
+                    "行为固化：长期的自我攻击、情绪压抑、完美主义相互强化，形成固化模式"
+                ],
+                steps: [
+                    "优先觉察：每天记录自我攻击想法，标记「这是自我PUA，不是事实」",
+                    "分步改善：针对得分最高的1-2个维度进行调节，逐步突破",
+                    "练习自我关怀：每天给自己一句温柔的鼓励，像对待朋友一样善待自己",
+                    "寻求支持：若内耗严重，建议寻求心理咨询师帮助，打破固化模式",
+                    "重建自我价值：每天记录自己的优点和努力，慢慢积累自我认可"
+                ]
+            }
+        };
+        return types[type] || types["高标准鞭策型"];
+    }
+
+    function generateResult() {
+        const dimScores = computeDimScores();
+        const totalScore = dimScores.reduce((a,b)=>a+b,0);
+        const maxTotal = 175;
+        const levelInfo = getLevel(totalScore);
+        const personality = getPersonalityType(dimScores, totalScore);
+        const typeData = getTypeFullDescription(personality);
+        
+        let dimHtml = '';
+        for (let i=0; i<DIM_NAMES.length; i++) {
+            const score = dimScores[i];
+            const max = DIM_MAX[i];
+            const percent = (score/max)*100;
+            dimHtml += `
+                <div class="dim-item">
+                    <div class="dim-header"><span>${DIM_NAMES[i]}</span><span>${score} / ${max}</span></div>
+                    <div class="dim-bar-bg"><div class="dim-bar-fill" style="width: ${percent}%;"></div></div>
+                    <div class="dim-detail">${getDimDetailedInterpretation(i, score, max)}</div>
+                </div>
+            `;
+        }
+
+        const resultHTML = `
+            <div class="result-card" id="reportCaptureArea">
+                <div class="score-big">
+                    <div class="score-number">${totalScore} / ${maxTotal}</div>
+                    <div class="level-badge">${levelInfo.name}</div>
+                    <div style="font-size:0.85rem; margin-top:8px;">${levelInfo.desc}</div>
+                </div>
+                <div class="radar-container"><canvas id="radarChartCanvas" style="width:100%; height:auto; max-height:260px;"></canvas></div>
+                <div class="dimension-list">${dimHtml}</div>
+                <div class="type-insight">
+                    <div class="type-title">🧩 ${typeData.title} · 深度解读</div>
+                    <p style="margin-bottom: 12px;"><strong>📌 核心模式</strong><br>${typeData.core}</p>
+                    <p style="margin-bottom: 12px;"><strong>⚠️ 典型表现</strong><br>${typeData.manifestations.map(m => `• ${m}`).join('<br>')}</p>
+                    <p style="margin-bottom: 12px;"><strong>🌱 形成溯源</strong><br>${typeData.causes.map(c => `• ${c}`).join('<br>')}</p>
+                    <div class="advice-block"><strong>💡 针对性改善建议（分步练习）</strong><br>${typeData.steps.map((s,idx) => `${idx+1}. ${s}`).join('<br>')}</div>
+                </div>
+                <div style="background:#F8F2E7; border-radius: 20px; padding: 14px; margin-top: 12px;">
+                    <strong>✨ 整体成长寄语</strong><br>
+                    自我隐性PUA是长期习得的认知习惯，并非性格缺陷。通过持续自我觉察、善待内在对话，你可以逐步打破内耗，重建稳定而有力量的自我价值感。每一次温柔的自我关怀，都是对过去模式的疗愈。
+                </div>
+            </div>
+            <button class="btn-download" id="saveAsImageBtn">📸 保存报告为图片</button>
+            <button class="btn-more" id="moreTestsLinkBtn">🔍 获取更多测试</button>
+            <div class="reload-link"><span id="restartTestBtn">← 重新测试</span></div>
+        `;
+        resultPage.innerHTML = resultHTML;
+        setTimeout(() => {
+            const ctx = document.getElementById('radarChartCanvas').getContext('2d');
+            if (chartRef) chartRef.destroy();
+            let radarVals = [...dimScores];
+            radarVals[4] = ((dimScores[4] - 5) * 1.2) + 6; // 5~25 → 6~30
+            radarVals[4] = Math.min(30, Math.max(6, radarVals[4]));
+            chartRef = new Chart(ctx, {
+                type: 'radar',
+                data: { labels: DIM_NAMES, datasets: [{ label: '倾向得分 (换算刻度)', data: radarVals, backgroundColor: 'rgba(57,132,168,0.2)', borderColor: '#2B6C8F', borderWidth: 2, pointBackgroundColor: '#3984A8' }] },
+                options: { responsive: true, maintainAspectRatio: true, scales: { r: { min: 0, max: 30, ticks: { stepSize: 6 } } } }
+            });
+        }, 100);
+        document.getElementById('saveAsImageBtn')?.addEventListener('click', () => {
+            const el = document.getElementById('reportCaptureArea');
+            html2canvas(el, { scale: 2, backgroundColor: '#FFFFFF' }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'self_pua_report.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        });
+        document.getElementById('moreTestsLinkBtn')?.addEventListener('click', () => {
+            window.location.href = "https://xhslink.com/m/genPHyd6j0";
+        });
+        document.getElementById('restartTestBtn')?.addEventListener('click', () => {
+            userAnswers = new Array(TOTAL).fill(null);
+            currentIndex = 0;
+            homePage.classList.remove('hidden');
+            testPage.classList.add('hidden');
+            resultPage.classList.add('hidden');
+            if(chartRef) { chartRef.destroy(); chartRef=null; }
+        });
+    }
+
+    function showResultFromTest() {
+        if (userAnswers.some(a => a === null)) { alert("请完成全部35道题目后查看报告。"); return; }
+        testPage.classList.add('hidden');
+        resultPage.classList.remove('hidden');
+        generateResult();
+    }
+
+    startBtn.addEventListener('click', () => {
+        homePage.classList.add('hidden');
+        testPage.classList.remove('hidden');
+        userAnswers = new Array(TOTAL).fill(null);
+        currentIndex = 0;
+        renderCurrentQuestion();
+        updateTestProgress();
+    });
+    prevBtn.addEventListener('click', goPrev);
+    toResultBtn.addEventListener('click', showResultFromTest);
+</script>
+</body>
+</html>
